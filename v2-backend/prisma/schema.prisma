@@ -1,0 +1,566 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model pharmacie {
+  id_pharmacie    Int              @id @default(autoincrement())
+  nom             String           @map("nom_pharmacie") @db.VarChar(255)
+  adresse         String?          @map("adresse_pharmacie") @db.VarChar(255)
+  ville           String?          @db.VarChar(100)
+  telephone       String?          @map("telephone_pharmacie") @db.VarChar(15)
+  email           String?          @map("email_pharmacie") @db.VarChar(255)
+  latitude        Decimal?         @db.Decimal(10, 8)
+  longitude       Decimal?         @db.Decimal(11, 8)
+  statut          pharmacie_statut @default(active)
+  image_path      String?          @map("image_logo") @db.VarChar(255)
+  description     String?          @db.Text
+  date_creation   DateTime         @default(now()) @db.Timestamp(0)
+
+  produits        produit[]
+  commandes       commande[]
+  conversations   conversation[]
+  notifications   notification[]
+  utilisateurs    utilisateur[]
+  ventes          vente[]
+  paniers         panier[]
+  consultations   consultation[]
+  ordonnances     ordonnance[]
+  user_assignments             pharmacies_utilisateurs[]
+  preferences_clients          preferences_client_pharmacie[]
+  parametres_specifiques       parametres_pharmacie[]
+
+  @@map("pharmacies")
+}
+
+model pharmacies_utilisateurs {
+  id               Int          @id @default(autoincrement())
+  id_utilisateur   Int
+  id_pharmacie     Int
+  role_pharmacie   String?      @db.VarChar(50)
+  date_affectation DateTime?    @default(now()) @db.Timestamp(0)
+  utilisateur      utilisateur  @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie        pharmacie    @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model preferences_client_pharmacie {
+  id                   Int          @id @default(autoincrement())
+  id_utilisateur       Int
+  id_pharmacie         Int
+  pharmacie_favorite   Boolean?     @default(false)
+  distance_km          Decimal?     @db.Decimal(10, 2)
+  date_derniere_visite DateTime?    @db.DateTime(0)
+  utilisateur          utilisateur  @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie            pharmacie    @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model parametres_pharmacie {
+  id                Int       @id @default(autoincrement())
+  id_pharmacie      Int
+  parametre         String    @db.VarChar(100)
+  valeur            String?   @db.Text
+  date_modification DateTime? @default(now()) @db.Timestamp(0)
+  pharmacie         pharmacie @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_pharmacie])
+}
+
+model categorieproduit {
+  id_categorie Int       @id @default(autoincrement())
+  reference    String?   @db.VarChar(20)
+  nomcategorie String?   @db.VarChar(255)
+  produits     produit[]
+  produits_base produit_base[]
+}
+
+model produit_base {
+  id_base            Int               @id @default(autoincrement())
+  nom                String            @db.VarChar(255)
+  description        String?           @db.Text
+  image_path         String?           @db.VarChar(255)
+  id_categorie       Int?
+  code_barre         String?           @unique @db.VarChar(50)
+  ordonnance_requise Boolean?          @default(false)
+  date_creation      DateTime          @default(now()) @db.Timestamp(0)
+
+  categorie          categorieproduit? @relation(fields: [id_categorie], references: [id_categorie])
+  variantes_en_pharmacie produit[]
+}
+
+model commande {
+  id_commande      Int                @id @default(autoincrement())
+  id_utilisateur   Int?
+  id_pharmacie     Int?
+  modeachat        commande_modeachat?
+  statutcommande   commande_statutcommande?
+  datecommande     DateTime?          @default(now())
+  total            Decimal?           @db.Decimal(10, 2)
+  methode_paiement commande_methode_paiement?
+  ordonnance_path  String?            @db.VarChar(255)
+  utilisateur      utilisateur?       @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie        pharmacie?         @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  detailscommande  detailscommande[]
+  facture          facture[]
+  livraison        livraison[]
+  paiement         paiement[]
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+  @@index([datecommande])
+}
+
+model consultation {
+  id_consultation   Int                     @id @default(autoincrement())
+  id_pharmacien     Int?
+  id_client         Int?
+  id_pharmacie      Int?
+  id_conversation   Int?                    @unique
+  date_consultation DateTime?               @db.Date
+  heure_consultation String?                @db.VarChar(8)
+  motif             String?                 @db.Text
+  symptomes         String?                 @db.Text
+  antecedents       String?                 @db.Text
+  statut            consultation_statut?    @default(En_attente)
+  date_creation     DateTime?               @default(now())
+  prescription_path String?                 @db.VarChar(255)
+  piece_jointe      String?                 @db.VarChar(255)
+  
+  pharmacien        utilisateur?            @relation("consultation_pharmacien", fields: [id_pharmacien], references: [id_utilisateur])
+  client            utilisateur?            @relation("consultation_client", fields: [id_client], references: [id_utilisateur])
+  pharmacie         pharmacie?              @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  conversation      conversation?           @relation(fields: [id_conversation], references: [id_conversation])
+  ordonnance        ordonnance?
+
+  @@index([id_pharmacien])
+  @@index([id_client])
+  @@index([id_pharmacie])
+}
+
+model conversation {
+  id_conversation  Int          @id @default(autoincrement())
+  id_client        Int?
+  id_pharmacien    Int?
+  id_pharmacie     Int?
+  dateconversation DateTime?    @default(now())
+  client           utilisateur? @relation("conversation_client", fields: [id_client], references: [id_utilisateur])
+  pharmacien       utilisateur? @relation("conversation_pharmacien", fields: [id_pharmacien], references: [id_utilisateur])
+  pharmacie        pharmacie?   @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  messages         messagerie[]
+  consultation     consultation?
+
+  @@index([id_client])
+  @@index([id_pharmacien])
+  @@index([id_pharmacie])
+}
+
+model detailscommande {
+  id_details     Int       @id @default(autoincrement())
+  id_commande    Int?
+  id_produit     Int?
+  quantite       Int?
+  totalcommande  Decimal?  @db.Decimal(10, 2)
+  commande       commande? @relation(fields: [id_commande], references: [id_commande])
+  produit        produit?  @relation(fields: [id_produit], references: [id_produit])
+
+  @@index([id_commande])
+  @@index([id_produit])
+}
+
+model detailsvente {
+  id_detailsvente    Int      @id @default(autoincrement())
+  id_vente           Int?
+  id_produit         Int?
+  prixunitairevente  Decimal? @db.Decimal(10, 2)
+  vente              vente?   @relation(fields: [id_vente], references: [id_vente])
+  produit            produit? @relation(fields: [id_produit], references: [id_produit])
+
+  @@index([id_vente])
+  @@index([id_produit])
+}
+
+model facture {
+  id_facture    Int                  @id @default(autoincrement())
+  id_commande   Int?
+  id_utilisateur Int?
+  datefacture   DateTime?            @default(now())
+  montanttotal  Decimal?             @db.Decimal(10, 2)
+  statutfacture facture_statutfacture?
+  commande      commande?            @relation(fields: [id_commande], references: [id_commande])
+  utilisateur   utilisateur?         @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  paiement      paiement[]
+
+  @@index([id_commande])
+  @@index([id_utilisateur])
+  @@index([datefacture])
+}
+
+model historique_connexion {
+  id              Int          @id @default(autoincrement())
+  id_utilisateur  Int?
+  date_connexion  DateTime?
+  adresse_ip      String?      @db.VarChar(45)
+  utilisateur     utilisateur? @relation(fields: [id_utilisateur], references: [id_utilisateur])
+
+  @@index([id_utilisateur])
+}
+
+model livraison {
+  id_livraison     Int                       @id @default(autoincrement())
+  id_commande      Int?
+  id_livreur       Int?
+  adresselivraison String?                   @db.VarChar(255)
+  adresse_detaillee String?                  @db.Text
+  notes_livraison  String?                   @db.Text
+  datelivraison    DateTime?
+  modelivraison    livraison_modelivraison?
+  statutlivraison  livraison_statutlivraison?
+  latitude         Decimal?                  @db.Decimal(10, 8)
+  longitude        Decimal?                  @db.Decimal(11, 8)
+  commande         commande?                 @relation(fields: [id_commande], references: [id_commande])
+  livreur          utilisateur?              @relation(fields: [id_livreur], references: [id_utilisateur])
+
+  @@index([id_commande])
+  @@index([id_livreur])
+}
+
+model panier {
+  id_panier      Int             @id @default(autoincrement())
+  id_utilisateur Int
+  id_pharmacie   Int
+  date_creation  DateTime        @default(now())
+  date_maj       DateTime        @updatedAt
+  utilisateur    utilisateur     @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie      pharmacie       @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  items          detailspanier[]
+
+  @@unique([id_utilisateur, id_pharmacie])
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model detailspanier {
+  id_details Int     @id @default(autoincrement())
+  id_panier  Int
+  id_produit Int
+  quantite   Int     @default(1)
+  panier     panier  @relation(fields: [id_panier], references: [id_panier], onDelete: Cascade)
+  produit    produit @relation(fields: [id_produit], references: [id_produit])
+
+  @@index([id_panier])
+  @@index([id_produit])
+}
+
+
+
+model messagerie {
+  id_message      Int                       @id @default(autoincrement())
+  id_utilisateur  Int?
+  datemessage     DateTime                  @default(now())
+  contenumessage  String?                   @db.Text
+  statutmessage   messagerie_statutmessage?
+  piece_jointe    String?                   @db.VarChar(255)
+  id_conversation Int
+  utilisateur     utilisateur?              @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  conversation    conversation              @relation(fields: [id_conversation], references: [id_conversation])
+
+  @@index([id_utilisateur])
+  @@index([id_conversation])
+}
+
+model notification {
+  id_notification   Int                            @id @default(autoincrement())
+  id_utilisateur    Int
+  id_pharmacie      Int?
+  type_notification notification_type_notification
+  contenu           String                         @db.Text
+  statut            notification_statut            @default(non_lue)
+  date_creation     DateTime                       @default(now())
+  utilisateur       utilisateur                    @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie         pharmacie?                     @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model paiement {
+  id_paiement           Int                       @id @default(autoincrement())
+  id_commande           Int?
+  id_facture            Int?
+  montant               Decimal?                  @db.Decimal(10, 2)
+  date_paiement         DateTime?                 @default(now())
+  methode_paiement      paiement_methode_paiement?
+  statut_paiement       paiement_statut_paiement?
+  reference_transaction String?                   @db.VarChar(50)
+  commande              commande?                 @relation(fields: [id_commande], references: [id_commande])
+  facture               facture?                  @relation(fields: [id_facture], references: [id_facture])
+
+  @@index([id_facture])
+  @@index([id_commande])
+}
+
+model parametres_systeme {
+  parametre String  @id @db.VarChar(50)
+  valeur    String? @db.Text
+}
+
+model piste_audit {
+  id             Int                    @id @default(autoincrement())
+  nom_table      String?                @db.VarChar(50)
+  operation      piste_audit_operation?
+  id_utilisateur Int?
+  date_operation DateTime?              @default(now())
+  details        String?                @db.Text
+  utilisateur    utilisateur?           @relation(fields: [id_utilisateur], references: [id_utilisateur])
+
+  @@index([id_utilisateur])
+}
+
+model ordonnance {
+  id_ordonnance   Int          @id @default(autoincrement())
+  id_consultation Int          @unique
+  id_client       Int
+  id_pharmacien   Int
+  id_pharmacie    Int
+  date_creation   DateTime     @default(now())
+  duree_traitement String?     @db.VarChar(100)
+  recommandations String?      @db.Text
+  contenu_json    Json?        // List of drugs: [{ name, dosage, frequency, duration }]
+  is_transformed  Boolean      @default(false)
+  
+  consultation    consultation @relation(fields: [id_consultation], references: [id_consultation])
+  client          utilisateur  @relation("client_ordonnances", fields: [id_client], references: [id_utilisateur])
+  pharmacien      utilisateur  @relation("pharmacien_ordonnances", fields: [id_pharmacien], references: [id_utilisateur])
+  pharmacie       pharmacie    @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_client])
+  @@index([id_pharmacien])
+  @@index([id_pharmacie])
+}
+
+model produit {
+  id_produit               Int                @id @default(autoincrement())
+  nomproduit               String?            @db.VarChar(255)
+  description              String?            @db.Text
+  prixunitaire             Decimal?           @db.Decimal(10, 2)
+  quantite_stock           Int?
+  seuil_reapprovisionnement Int?
+  id_categorie             Int?
+  id_pharmacie             Int?
+  id_produit_base          Int?
+  code_barre               String?            @db.VarChar(50)
+  date_expiration          DateTime?          @db.Date
+  fabricant                String?            @db.VarChar(255)
+  ordonnance_requise       Boolean?           @default(false)
+  image_path               String?            @db.VarChar(255)
+  categorie                categorieproduit?  @relation(fields: [id_categorie], references: [id_categorie])
+  pharmacie                pharmacie?         @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  produit_base             produit_base?      @relation(fields: [id_produit_base], references: [id_base])
+  detailscommande          detailscommande[]
+  detailsvente             detailsvente[]
+  detailspanier            detailspanier[]
+  reapprovisionnement      reapprovisionnement[]
+
+  @@unique([code_barre, id_pharmacie])
+  @@index([id_categorie])
+  @@index([id_pharmacie])
+  @@index([nomproduit])
+}
+
+model reapprovisionnement {
+  id              Int                          @id @default(autoincrement())
+  id_produit      Int?
+  date            DateTime?
+  quantitereap    Int?
+  statut          reapprovisionnement_statut?  @default(en_attente)
+  date_validation DateTime?
+  id_validateur   Int?
+  produit         produit?                     @relation(fields: [id_produit], references: [id_produit])
+  validateur      utilisateur?                 @relation(fields: [id_validateur], references: [id_utilisateur])
+
+  @@index([id_produit])
+  @@index([id_validateur])
+}
+
+model role {
+  idrole       Int            @id @default(autoincrement())
+  role         String         @db.VarChar(255)
+  utilisateurs utilisateur[]
+}
+
+model utilisateur {
+  id_utilisateur     Int                       @id @default(autoincrement())
+  nom                String?                   @db.VarChar(255)
+  prenom             String?                   @db.VarChar(255)
+  email              String?                   @unique @db.VarChar(255)
+  motdepasse         String?                   @db.VarChar(255)
+  adresse            String?                   @db.VarChar(255)
+  telephone          String?                   @db.VarChar(15)
+  idrole             Int?
+  id_pharmacie       Int?
+  datecreation       DateTime?                 @default(now())
+  date_naissance     DateTime?                 @db.Date
+  genre              utilisateur_genre?
+  statut_compte      utilisateur_statut_compte? @default(Actif)
+  photo_profil       String?                   @db.VarChar(255)
+  last_active        DateTime?
+  role               role?                     @relation(fields: [idrole], references: [idrole])
+  pharmacie          pharmacie?                @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  commandes          commande[]
+  factures           facture[]
+  livraisons         livraison[]
+  messageries        messagerie[]
+  notifications      notification[]
+  piste_audits       piste_audit[]
+  reapprovisionnements reapprovisionnement[]
+  historique_connexions historique_connexion[]
+   consultation_pharmacien consultation[] @relation("consultation_pharmacien")
+  consultation_client    consultation[] @relation("consultation_client")
+  conversation_client    conversation[] @relation("conversation_client")
+  conversation_pharmacien conversation[] @relation("conversation_pharmacien")
+  ordonnances_client       ordonnance[]   @relation("client_ordonnances")
+  ordonnances_pharmacien   ordonnance[]   @relation("pharmacien_ordonnances")
+  pharmacie_assignments   pharmacies_utilisateurs[]
+  pharmacy_preferences    preferences_client_pharmacie[]
+  paniers                 panier[]
+
+  @@index([email])
+  @@index([idrole])
+  @@index([id_pharmacie])
+}
+
+model vente {
+  id_vente          Int            @id @default(autoincrement())
+  id_comptable      Int?
+  id_pharmacie      Int?
+  datevente         DateTime?      @default(now())
+  montanttotalvente Decimal?       @db.Decimal(10, 2)
+  pharmacie         pharmacie?     @relation(fields: [id_pharmacie], references: [id_pharmacie])
+  detailsvente      detailsvente[]
+
+  @@index([id_comptable])
+  @@index([id_pharmacie])
+}
+
+// Enums
+enum commande_modeachat {
+  au_comptoir @map("au comptoir")
+  en_ligne    @map("en ligne")
+}
+
+enum commande_statutcommande {
+  en_attente           @map("en attente")
+  validee              @map("validée")
+  en_preparation       @map("en préparation")
+  en_livraison         @map("en livraison")
+  disponible_retrait   @map("disponible pour retrait")
+  terminee             @map("terminée")
+  annulee              @map("annulée")
+  rejetee              @map("rejetée")
+}
+
+enum commande_methode_paiement {
+  Carte
+  Especes       @map("Espèces")
+  Virement
+  Assurance
+  Orange_Money  @map("Orange Money")
+  MTN_Mobile_Money @map("MTN Mobile Money")
+}
+
+enum consultation_statut {
+  En_attente @map("En attente")
+  Confirme   @map("Confirmé")
+  En_cours   @map("En cours")
+  Annule     @map("Annulé")
+  Termine    @map("Terminé")
+}
+
+enum facture_statutfacture {
+  non_payee @map("non payée")
+  payee     @map("payée")
+}
+
+enum livraison_modelivraison {
+  livraison
+  retrait_en_pharmacie @map("retrait en pharmacie")
+}
+
+enum livraison_statutlivraison {
+  en_attente @map("en attente")
+  en_cours   @map("en cours")
+  livree     @map("livrée")
+}
+
+enum messagerie_statutmessage {
+  non_lu        @map("non lu")
+  lu
+  lu_et_repondu @map("lu et repondu")
+}
+
+enum notification_type_notification {
+  commande
+  paiement
+  livraison
+  autre
+}
+
+enum notification_statut {
+  non_lue
+  lue
+}
+
+enum paiement_methode_paiement {
+  Carte
+  Especes       @map("Espèces")
+  Virement
+  Assurance
+  Orange_Money  @map("Orange Money")
+  MTN_Mobile_Money @map("MTN Mobile Money")
+}
+
+enum paiement_statut_paiement {
+  Approuve  @map("Approuvé")
+  En_attente @map("En attente")
+  Refuse    @map("Refusé")
+}
+
+enum piste_audit_operation {
+  INSERTION
+  MISE_A_JOUR @map("MISE A JOUR")
+  SUPPRESSION
+}
+
+enum reapprovisionnement_statut {
+  en_attente
+  valide @map("validé")
+  recu   @map("reçu")
+  refuse @map("refusé")
+}
+
+enum utilisateur_genre {
+  Homme
+  Femme
+  Autre
+}
+
+enum utilisateur_statut_compte {
+  Actif
+  Inactif
+  Suspendu
+}
+
+enum pharmacie_statut {
+  active
+  inactive
+  suspendue
+}

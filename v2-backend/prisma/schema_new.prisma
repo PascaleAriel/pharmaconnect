@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model pharmacie {
+  id_pharmacie    Int              @id @default(autoincrement())
+  nom             String           @map("nom_pharmacie") @db.VarChar(255)
+  adresse         String?          @map("adresse_pharmacie") @db.VarChar(255)
+  ville           String?          @db.VarChar(100)
+  telephone       String?          @map("telephone_pharmacie") @db.VarChar(15)
+  email           String?          @map("email_pharmacie") @db.VarChar(255)
+  latitude        Decimal?         @db.Decimal(10, 8)
+  longitude       Decimal?         @db.Decimal(11, 8)
+  statut          pharmacie_statut @default(active)
+  image_path      String?          @map("image_logo") @db.VarChar(255)
+  description     String?          @db.Text
+  date_creation   DateTime         @default(now()) @db.Timestamp(0)
+
+  produits        produit[]
+  commandes       commande[]
+  conversations   conversation[]
+  notifications   notification[]
+  utilisateurs    utilisateur[]
+  ventes          vente[]
+  user_assignments             pharmacies_utilisateurs[]
+  preferences_clients          preferences_client_pharmacie[]
+  parametres_specifiques       parametres_pharmacie[]
+
+  @@map("pharmacies")
+}
+
+model pharmacies_utilisateurs {
+  id               Int          @id @default(autoincrement())
+  id_utilisateur   Int
+  id_pharmacie     Int
+  role_pharmacie   String?      @db.VarChar(50)
+  date_affectation DateTime?    @default(now()) @db.Timestamp(0)
+  utilisateur      utilisateur  @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie        pharmacie    @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model preferences_client_pharmacie {
+  id                   Int          @id @default(autoincrement())
+  id_utilisateur       Int
+  id_pharmacie         Int
+  pharmacie_favorite   Boolean?     @default(false)
+  distance_km          Decimal?     @db.Decimal(10, 2)
+  date_derniere_visite DateTime?    @db.DateTime(0)
+  utilisateur          utilisateur  @relation(fields: [id_utilisateur], references: [id_utilisateur])
+  pharmacie            pharmacie    @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_utilisateur])
+  @@index([id_pharmacie])
+}
+
+model parametres_pharmacie {
+  id                Int       @id @default(autoincrement())
+  id_pharmacie      Int
+  parametre         String    @db.VarChar(100)
+  valeur            String?   @db.Text
+  date_modification DateTime? @default(now()) @db.Timestamp(0)
+  pharmacie         pharmacie @relation(fields: [id_pharmacie], references: [id_pharmacie])
+
+  @@index([id_pharmacie])
+}

@@ -1,0 +1,337 @@
+:root {
+    /* Modern Pharmacy Color Palette */
+    --primary-color: #00827F;    /* Deep Teal */
+    --primary-light: #25A5A3;    /* Bright Teal */
+    --primary-dark: #006B68;     /* Dark Teal */
+    --secondary-color: #E3F2F1;  /* Light Mint */
+    --accent-color: #FF6B6B;     /* Soft Coral */
+    --success-color: #4CAF50;    /* Medical Green */
+    --warning-color: #FFC107;    /* Alert Yellow */
+    --text-color: #2D3436;       /* Dark Slate */
+    --text-light: #636E72;       /* Medium Gray */
+    --background-color: #F5F7F9; /* Light Gray Blue */
+    --white: #FFFFFF;
+    --shadow-color: rgba(0, 130, 127, 0.1);
+}
+
+/* Modern Layout Improvements */
+body {
+    font-family: 'Inter', 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.7;
+}
+
+/* Enhanced Sidebar */
+.sidebar {
+    background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+    box-shadow: 4px 0 10px var(--shadow-color);
+    padding: 1.5rem 0;
+}
+
+.sidebar .nav-link {
+    margin: 0.5rem 1rem;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    color: var(--secondary-color);
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--white);
+    color: var(--primary-color);
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+/* Modern Cards */
+.card {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 4px 6px var(--shadow-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px var(--shadow-color);
+}
+
+/* Enhanced Dashboard Widgets */
+.dashboard-widget {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-widget::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+}
+
+/* Modern Buttons */
+.btn {
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, var(--primary-color), var(--primary-light));
+    border: none;
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px var(--shadow-color);
+}
+
+/* Modern Tables */
+.table {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+.table thead th {
+    background: var(--primary-color);
+    color: var(--white);
+    font-weight: 500;
+    border: none;
+    padding: 1rem;
+}
+
+.table tbody tr:nth-child(even) {
+    background-color: var(--secondary-color);
+}
+
+/* Modern Form Elements */
+.form-control {
+    border-radius: 8px;
+    border: 2px solid var(--secondary-color);
+    padding: 0.8rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(37, 165, 163, 0.1);
+}
+
+/* Notifications */
+.badge {
+    padding: 0.5em 0.8em;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Top Navigation Bar */
+.top-bar {
+    background-color: var(--white);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px var(--shadow-color);
+}
+
+/* Responsive Improvements */
+@media (max-width: 768px) {
+    .sidebar {
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .dashboard-widget {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Global Styles */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* Layout */
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    color: var(--white);
+    transition: var(--transition);
+}
+
+.sidebar-header {
+    padding: 1rem;
+    text-align: center;
+    background-color: var(--primary-dark);
+}
+
+.sidebar-nav {
+    padding: 1rem 0;
+}
+
+.sidebar-nav .nav-item {
+    padding: 0.5rem 1rem;
+}
+
+.sidebar-nav .nav-link i {
+    margin-right: 0.5rem;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 2rem;
+    transition: var(--transition);
+}
+
+/* Cards */
+.card-header {
+    background-color: var(--primary-color);
+    color: var(--white);
+    border-bottom: none;
+    border-top-left-radius: 0.5rem !important;
+    border-top-right-radius: 0.5rem !important;
+}
+
+/* Forms */
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--primary-color);
+}
+
+/* Buttons */
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+/* Alerts */
+.alert {
+    border-radius: 0.25rem;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+}
+
+/* Tables */
+.table-hover tbody tr:hover {
+    background-color: var(--gray-100);
+}
+
+/* Dashboard Widgets */
+.dashboard-widget-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+}
+
+.dashboard-widget-title {
+    font-size: 1.25rem;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-widget-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+/* Login and Signup pages */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: var(--gray-100);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .wrapper {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    .main-content {
+        padding: 1rem;
+    }
+
+    .auth-card {
+        max-width: 100%;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--gray-200);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
